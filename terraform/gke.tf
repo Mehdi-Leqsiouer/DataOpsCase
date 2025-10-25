@@ -1,4 +1,17 @@
+locals {
+  k8s_manifests = [
+    for f in fileset("${path.module}/resources/k8s", "*.yaml") : {
+      filename = f
+      content = templatefile("${path.module}/resources/k8s/${f}", {
+        allowed_ip = var.allowed_ip
+        image      = var.image
+      })
+    }
+  ]
+}
+
 resource "google_container_cluster" "gke" {
+  depends_on = [google_compute_subnetwork.subnet]
   name       = "${var.project_id}-cluster"
   location   = var.region
   network    = google_compute_network.vpc.self_link
@@ -55,4 +68,12 @@ resource "google_container_node_pool" "nodes" {
     auto_repair  = true
     auto_upgrade = true
   }
+}
+
+resource "kubernetes_manifest" "app_manifests" {
+  depends_on = [google_container_cluster.gke, google_container_node_pool.nodes, google_compute_subnetwork.subnet]
+  for_each = {
+    for m in local.k8s_manifests : m.filename => yamldecode(m.content)
+  }
+  manifest = each.value
 }

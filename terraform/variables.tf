@@ -38,3 +38,14 @@ variable "node_machine_type" {
   type        = string
   default     = "e2-micro"
 }
+
+variable "allowed_ip" {
+  description = "IP allowed to access the service"
+  type        = string
+  default     = "104.28.42.25"
+}
+
+variable "image" {
+  description = "Docker image for FastAPI service"
+  type        = string
+}
