@@ -26,3 +26,15 @@ variable "services_cidr" {
   type        = string
   default     = "10.2.0.0/20"
 }
+
+variable "zones" {
+  description = "List of zones in the region"
+  type        = list(string)
+  default     = ["europe-west1-b", "europe-west1-c", "europe-west1-d"]
+}
+
+variable "node_machine_type" {
+  description = "Node machine type"
+  type        = string
+  default     = "e2-micro"
+}

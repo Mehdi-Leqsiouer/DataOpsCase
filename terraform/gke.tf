@@ -1,0 +1,58 @@
+resource "google_container_cluster" "gke" {
+  name       = "${var.project_id}-cluster"
+  location   = var.region
+  network    = google_compute_network.vpc.self_link
+  subnetwork = google_compute_subnetwork.subnet.self_link
+
+  node_locations = var.zones
+
+  ip_allocation_policy {
+    cluster_secondary_range_name  = google_compute_subnetwork.subnet.secondary_ip_range[0].range_name
+    services_secondary_range_name = google_compute_subnetwork.subnet.secondary_ip_range[1].range_name
+  }
+
+
+  remove_default_node_pool = true
+  initial_node_count       = 1
+
+  networking_mode       = "VPC_NATIVE"
+  enable_shielded_nodes = true
+  release_channel {
+    channel = "REGULAR"
+  }
+
+  addons_config {
+    http_load_balancing {
+      disabled = true
+    }
+    horizontal_pod_autoscaling {
+      disabled = false
+    }
+    gcp_filestore_csi_driver_config {
+      enabled = false
+    }
+  }
+}
+
+resource "google_container_node_pool" "nodes" {
+  name     = "${var.project_id}-node-pool"
+  cluster  = google_container_cluster.gke.name
+  location = var.region
+
+  node_config {
+    machine_type = var.node_machine_type
+    preemptible  = true
+    oauth_scopes = ["https://www.googleapis.com/auth/cloud-platform"]
+    tags         = ["gke-nodes"]
+  }
+
+  autoscaling {
+    min_node_count = 0
+    max_node_count = 2
+  }
+
+  management {
+    auto_repair  = true
+    auto_upgrade = true
+  }
+}
