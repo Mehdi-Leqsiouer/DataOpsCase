@@ -8,7 +8,8 @@ COPY ./requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 # copy code
-COPY ./main.py /app/main.py
+COPY . .
 
 # run uvicorn
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
+ENV PYTHONPATH "${PYTHONPATH}:/app/src/"
+CMD ["uvicorn", "main:app", "--reload", "--host", "0.0.0.0", "--port","8080"]

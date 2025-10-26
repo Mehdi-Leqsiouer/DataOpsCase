@@ -1,0 +1,27 @@
+services:
+  test_db:
+    container_name: test_db
+    image: postgres:14-alpine3.17
+    ports:
+      - "5432:5432"
+    volumes:
+      - test-postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: test_db
+      POSTGRES_PASSWORD: test_db
+      POSTGRES_DB: test_db
+      PGPORT: "5432"
+  backend:
+    container_name: backend
+    build: .
+    image: backend:latest
+    depends_on:
+      - test_db
+    env_file: .env
+    volumes:
+      - .:/app
+    ports:
+      - "8080:8080"
+volumes:
+  postgres-data:
+  test-postgres-data:

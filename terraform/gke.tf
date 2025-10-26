@@ -5,6 +5,10 @@ locals {
       content = templatefile("${path.module}/resources/k8s/${f}", {
         allowed_ip = var.allowed_ip
         image      = var.image
+        db_host    = google_sql_database_instance.postgres_instance.private_ip_address
+        db_name    = google_sql_database.fastapi_db.name
+        db_user    = google_sql_user.db_user.name
+        db_pass    = random_password.db_password.result
       })
     }
   ]
