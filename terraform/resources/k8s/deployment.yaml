@@ -28,6 +28,12 @@ spec:
               value: "${db_user}"
             - name: POSTGRES_PASSWORD
               value: "${db_pass}"
+            - name: GOOGLE_CLOUD_PROJECT
+              value: "${google_cloud_project}"
+            - name: BQ_DATASET
+              value : "${bq_dataset}"
+            - name: BQ_TABLE
+              value: "${bq_table}"
           readinessProbe:
             httpGet:
               path: /

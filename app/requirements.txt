@@ -6,3 +6,4 @@ psycopg2-binary==2.9.6
 pydantic[email]==2.12.3
 pydantic-settings==2.11.0
 google-cloud-logging==3.12.1
+#google-cloud-bigquery==3.38.0

@@ -3,12 +3,15 @@ locals {
     for f in fileset("${path.module}/resources/k8s", "*.yaml") : {
       filename = f
       content = templatefile("${path.module}/resources/k8s/${f}", {
-        allowed_ip = var.allowed_ip
-        image      = var.image
-        db_host    = google_sql_database_instance.postgres_instance.private_ip_address
-        db_name    = google_sql_database.fastapi_db.name
-        db_user    = google_sql_user.db_user.name
-        db_pass    = random_password.db_password.result
+        allowed_ip           = var.allowed_ip
+        image                = var.image
+        db_host              = google_sql_database_instance.postgres_instance.private_ip_address
+        db_name              = google_sql_database.fastapi_db.name
+        db_user              = google_sql_user.db_user.name
+        db_pass              = random_password.db_password.result
+        google_cloud_project = var.project_id
+        bq_dataset           = google_bigquery_dataset.api_logs.id
+        bq_table             = google_bigquery_table.api_requests.id
       })
     }
   ]
